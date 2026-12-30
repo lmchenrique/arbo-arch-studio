@@ -119,3 +119,7 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
 O [importador](composicao/blender.py) executa em uma cena nova, sem acesso à internet. Lê a versão 1 do JSON exportado pelo navegador. Confira a origem dos arquivos antes de importá-los. O comando não substitui uma cena existente. Testado com Blender 5.3.1. Para enquadrar o conjunto, use Home na vista 3D.
 
 O piso é um plano em metros. O centro em centímetros (x, z) da planta vira (x/100, −z/100, 0) no Blender, com rotação negativa no eixo Z. Cada grupo mantém o SKU, endereço da peça e dimensões reais em suas propriedades. A geometria preserva as dimensões da referência. A cena não recalcula estoque, orçamento ou passagem. Reabra a prévia indicada em `fonte` no JSON para consultar a disponibilidade. Dê crédito à ArboREAL e consulte os [termos dos modelos](https://github.com/lmchenrique/arbo-modelos-3d/blob/main/RIGHTS.md).
+
+### Entrar pelo tipo de ambiente
+
+Use [jantar](https://www.arboreal.com.br/modelos/composicao/#ambiente=jantar), [estar](https://www.arboreal.com.br/modelos/composicao/#ambiente=estar) ou [hall](https://www.arboreal.com.br/modelos/composicao/#ambiente=hall) para iniciar uma pesquisa no estoque atual. Esses links definem o ambiente. O visitante pode ajustar as medidas e o orçamento de exemplo. Para compartilhar o par escolhido, use o link de projeto gerado pelo simulador.

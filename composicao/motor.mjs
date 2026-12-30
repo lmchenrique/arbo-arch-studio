@@ -12,6 +12,10 @@ export function validar({ambiente,w,h,g,c,estilo,teto}){
     !inteiro(h,100,3000)||!inteiro(g,1,500)||!inteiro(c,0,ambiente==='jantar'?150:0)||
     !inteiro(teto,100,1e9)) throw Error('Confira as medidas, o ambiente e o orçamento.')
 }
+// Entrada de uma categoria sem fixar peças, preço ou dimensões no link.
+export function ambienteDaCategoria(hash){
+  return /^#ambiente=(jantar|estar|hall)$/.exec(hash)?.[1] ?? null
+}
 export function lerLink(hash){
   if(!hash.startsWith('#v1=')||hash.length>400)throw Error('Link de composição inválido.')
   const partes=hash.slice(4).split(',')

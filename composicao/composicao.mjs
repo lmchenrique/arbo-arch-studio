@@ -7,7 +7,26 @@ const pathFor=code=>'/modelos/composicao/'+(code==='pt-BR'?'':code.toLowerCase()
 const catalogo=base+'/internacional/'+(lang==='pt-BR'?'':lang.toLowerCase()+'/')
 const compartilhar=(par,code=lang)=>base+pathFor(code)+new URL(par.link).hash
 const moeda=new Intl.NumberFormat(lang,{style:'currency',currency:'BRL',currencyDisplay:lang==='pt-BR'?'symbol':'code'})
-const reais=n=>moeda.format(n/100)
+const mercado=document.querySelector('select[data-moeda]')
+const casas=JSON.parse($('divisas')?.textContent||'{}')
+const moedaAtual=()=>mercado?.value||'nacional'
+const maximo=1e14
+let escala=100, codigo=''
+const reais=n=>mercado?window.arboExport.format(n):moeda.format(n/100)
+async function preparar(){
+  if(!mercado)return
+  await window.arboExport.refresh()
+  const k=mercado.value
+  if(!k||mercado.closest('[hidden]')||!Object.hasOwn(casas,k))throw Error('Moeda indisponível')
+  const campo=$('orcamento')
+  if(codigo!==k){
+    codigo=k
+    escala=10**casas[k]
+    campo.step=String(1/escala)
+    campo.max=String(maximo/escala)
+    campo.value=''
+  }
+}
 const num=v=>v.toLocaleString(lang,{maximumFractionDigits:3})
 function nomePeca({r,m,d}){
   return lang==='pt-BR'?r.nome:[types[m.tipo],num(d[0])+' × '+num(d[1])+' cm',r.especie].filter(Boolean).join(' · ')
@@ -121,7 +140,7 @@ function limpar(){
 function entrada(){
   const valor=id=>$(id).valueAsNumber
   const p={ambiente:$('ambiente').value,w:valor('largura'),h:valor('profundidade'),g:valor('folga'),
-    c:$('cadeiras').disabled?0:valor('cadeiras'),teto:Math.round(valor('orcamento')*100),estilo:$('estilo').value}
+    c:$('cadeiras').disabled?0:valor('cadeiras'),exportacao:codigo,teto:mercado&&!$('orcamento').value?maximo:Math.round(valor('orcamento')*escala),estilo:$('estilo').value}
   validar(p)
   return p
 }
@@ -134,8 +153,8 @@ function retomar(hash){
     sessionStorage.removeItem(memo)
     if(!raw||!hash)return
     const troca=JSON.parse(raw)
-    if(troca.dest===location.href&&troca.expira>Date.now()&&Number.isInteger(troca.teto)&&
-       troca.teto>=100&&troca.teto<=1e9)return troca.teto
+    if(troca.moeda===moedaAtual()&&troca.dest===location.href&&troca.expira>Date.now()&&Number.isInteger(troca.teto)&&
+       troca.teto>=1&&troca.teto<=(mercado?maximo:1e9))return troca.teto
   }catch{}
 }
 async function carregar(hash){
@@ -149,11 +168,20 @@ async function carregar(hash){
     hash=''
   }
   ultima=hash
-  const teto=retomar(hash)
   const v=versao
+  if(mercado){
+    texto('estado',tr('consulta'))
+    try{await preparar()}catch{
+      if(v===versao){texto('estado',tr('falha'));$('repetir').hidden=false}
+      return
+    }
+    if(v!==versao)return
+  }
+  const teto=retomar(hash)
   try{
     p=hash?lerLink(hash):entrada()
     if(hash){
+      if(mercado){p.exportacao=codigo;p.teto=maximo}
       for(const [id,k] of Object.entries({ambiente:'ambiente',largura:'w',profundidade:'h',folga:'g',cadeiras:'c',estilo:'estilo'}))$(id).value=p[k]
       $('orcamento').value=''
       atualizar()
@@ -178,22 +206,28 @@ async function carregar(hash){
     let mostrar=0
     if(teto&&p.fixo){
       const filtros={...p,fixo:undefined,teto}
-      const todos=buscar(prod,mod,filtros)
+      const todos=buscar(prod,mod,filtros,window.arboExport?.quote)
       const pos=todos.lista.findIndex(par=>new URL(par.link).hash===hash)
       if(pos>=0){
         p=filtros;dados=todos;mostrar=pos
-        $('orcamento').value=teto/100
+        $('orcamento').value=teto/escala
         history.replaceState(null,'',location.pathname)
         hash=''
       }
     }
-    dados??=buscar(prod,mod,p)
+    dados??=buscar(prod,mod,p,window.arboExport?.quote)
     if(!dados.lista.length){
       texto('estado',tr(hash?'vendido':dados.cabem?'teto':'sem'))
       $('filtros').open=true
       return
     }
-    if(hash)$('orcamento').value=dados.lista[0].custo/100
+    // Without a budget, suggest the subtotal of the first fitting pair.
+    if(mercado&&!hash&&!$('orcamento').value){
+      p.teto=dados.lista[0].custo
+      dados.lista=dados.lista.filter(pair=>pair.custo<=p.teto)
+      $('orcamento').value=p.teto/escala
+    }
+    if(hash)$('orcamento').value=dados.lista[0].custo/escala
     texto('estado',hash?tr('par'):tr('total',num(dados.lista.length),num(p.w*p.h/10000))+
       (p.ambiente==='jantar'?' '+tr('cadeiras'):''))
     if(mobile())$('filtros').open=false
@@ -207,9 +241,9 @@ async function carregar(hash){
 function exportar(){
   const a=dados.lista[indice]
   const obj={versao:1,fonte:compartilhar(a),idioma:lang,gerado_em:dados.data,ambiente:p.ambiente,largura_cm:p.w,profundidade_cm:p.h,
-    folga_cm:p.g,reserva_cadeiras_cm:p.c,intervalo_cm:a.entre,subtotal_pix_brl:a.custo/100,
+    folga_cm:p.g,reserva_cadeiras_cm:p.c,intervalo_cm:a.entre,...(mercado?{moeda:codigo,subtotal_exportacao:a.custo/escala}:{subtotal_pix_brl:a.custo/100}),
     sistema:tr('sistema'),limites:tr('limites'),
-    pecas:a.itens.map(({r,m,glb,centro,rot,x,y})=>({sku:r.sku,url:r.url,ficha:urlPeca(r),valor_brl:r.preco_brl,foto:r.foto_peca,
+    pecas:a.itens.map(({r,m,glb,centro,rot,x,y,preco})=>({sku:r.sku,url:r.url,ficha:urlPeca(r),...(mercado?{valor_exportacao:preco/escala}:{valor_brl:r.preco_brl}),foto:r.foto_peca,
       medidas_estoque_cm:r.medidas_cm,modelo_id:m.id,medidas_referencia_cm:m.medidas_cm,glb_referencia:glb,
       contorno_cm:[x,y],centro_cm:centro,rotacao_graus:rot}))}
   const link=document.createElement('a')
@@ -217,7 +251,13 @@ function exportar(){
   link.download='projeto-arboreal.json';link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-$('criterios').oninput=()=>{
+document.addEventListener('arbo:moeda',()=>{
+  if(!mercado)return
+  const par=dados?.lista[indice]
+  carregar(par?new URL(par.link).hash:location.hash)
+})
+$('criterios').oninput=e=>{
+  if(e.target===mercado)return
   limpar()
   if(location.hash)history.replaceState(null,'',location.pathname)
   texto('estado',tr('alterado'))
@@ -239,7 +279,7 @@ $('lingua').onchange=()=>{
   const atual=dados?.lista[indice]
   const dest=atual?compartilhar(atual,code):base+pathFor(code)+location.hash
   try{
-    if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto}))
+    if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto,moeda:moedaAtual()}))
   }catch{}
   location.assign(dest)
 }

@@ -35,7 +35,7 @@ async function ler(item,signal){
   group.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})
   return group
 }
-export function criarVista(el,erro){
+export function criarVista(el,erro,teclas){
   const r=new T.WebGLRenderer({antialias:true,alpha:false})
   r.setPixelRatio(Math.min(2,devicePixelRatio))
   r.shadowMap.enabled=true
@@ -45,7 +45,7 @@ export function criarVista(el,erro){
   const canvas=r.domElement
   el.replaceChildren(canvas)
   canvas.tabIndex=0
-  canvas.setAttribute('aria-label','Vista 3D. Use as setas para girar, + e - para aproximar e afastar.')
+  canvas.setAttribute('aria-label',teclas)
   const cam=new T.PerspectiveCamera(38,1,.01,300)
   const orbit=new OrbitControls(cam,canvas)
   orbit.enablePan=false

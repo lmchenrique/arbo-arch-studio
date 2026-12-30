@@ -61,12 +61,12 @@ function linha(i,ofertas) {
     return {...base,estado:'substituir',aviso:'Peça indisponível ou ausente. Escolha outra peça. Mantivemos o modelo.'}
   if(oferta.modelo_id!==i.modelo_id||oferta.tipo_vinculo!==i.tipo_vinculo)
     return {...base,estado:'rever_vinculo',aviso:'Confira o vínculo da peça com o modelo.'}
-  const conferir_medidas=!dimensoesValidas(oferta.medidas_cm)||
+  const conferir_medidas=!!oferta.revisao_dimensional||!dimensoesValidas(oferta.medidas_cm)||
     ['comprimento','largura','altura'].some(k=>oferta.medidas_cm[k]!==i.dimensoes_cm[k])
   if(oferta.disponibilidade!=='em_estoque'||!positivo(oferta.preco_brl)||typeof ofertas.gerado_em!=='string'||!Number.isFinite(Date.parse(ofertas.gerado_em)))
     return {...base,estado:'sob_consulta',aviso:'Confira preço, data e disponibilidade na ficha.'}
   return {...base,estado:'estimativa',preco_brl:oferta.preco_brl,conferir_medidas,
-    aviso:conferir_medidas?'Medidas diferentes ou incompletas. Refaça o estudo antes de fechar.':'Confirme medidas, preço e estoque na ficha.'}
+    aviso:oferta.revisao_dimensional?'Medidas em revisão. Confirme as dimensões antes de planejar ou fechar.':conferir_medidas?'Medidas diferentes ou incompletas. Refaça o estudo antes de fechar.':'Confirme medidas, preço e estoque na ficha.'}
 }
 
 export function orcar(instancias,ofertas) {

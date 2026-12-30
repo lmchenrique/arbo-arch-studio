@@ -102,3 +102,18 @@ A ArboREAL autoriza o uso e a adaptação deste exemplo de integração com o ca
 A função pura `buscar` em [motor.mjs](composicao/motor.mjs) recebe os dois catálogos e uma consulta. Use `{ambiente:'jantar',w:520,h:460,g:80,c:30,teto:1800000,estilo:'combinado'}` para uma área de 520 por 460 cm, folga de 80 cm e mais 30 cm de reserva para cadeiras por lado, com R$ 18 mil para os dois móveis. Neste módulo o teto vem em centavos. O [assistente MCP](https://github.com/lmchenrique/arbo-arch-connect/blob/main/docs/mcp.md) recebe reais.
 
 O arquivo JSON da cena traz centros dos contornos em cm, a partir do canto superior esquerdo, com rotação horária. Para posicionar no Three.js, centralize a caixa do GLB em X e Z, apoie a menor coordenada Y no piso e gire em torno do eixo Y pelo negativo do ângulo em radianos. Divida as coordenadas por 100 para obter metros. Use as dimensões reais da peça para conferência. Os blocos são referências para visualização, sem autorização para fabricação.
+
+### Abrir a composição no Blender
+
+1. Na [página de composição](https://www.arboreal.com.br/modelos/composicao/), escolha o par e baixe a cena JSON.
+2. Salve os dois GLBs oficiais numa pasta chamada `blocos`, mantendo os nomes, por exemplo `mj-300.glb` e `ap-180.glb`. Também é possível apontar para a raiz da [biblioteca de modelos](https://github.com/lmchenrique/arbo-modelos-3d).
+3. Execute a partir da pasta deste projeto com o Blender no PATH. Escolha um nome de saída ainda não utilizado.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python composicao/blender.py -- projeto-arboreal.json blocos sala.blend
+```
+
+O [importador](composicao/blender.py) executa em uma cena nova, sem acesso à internet. Lê a versão 1 do JSON exportado pelo navegador. Confira a origem dos arquivos antes de importá-los. O comando não substitui uma cena existente. Testado com Blender 5.3.1. Para enquadrar o conjunto, use Home na vista 3D.
+
+O piso é um plano em metros. O centro em centímetros (x, z) da planta vira (x/100, −z/100, 0) no Blender, com rotação negativa no eixo Z. Cada grupo mantém o SKU, endereço da peça e dimensões reais em suas propriedades. A geometria preserva as dimensões da referência. A cena não recalcula estoque, orçamento ou passagem. Reabra a prévia indicada em `fonte` no JSON para consultar a disponibilidade. Dê crédito à ArboREAL e consulte os [termos dos modelos](https://github.com/lmchenrique/arbo-modelos-3d/blob/main/RIGHTS.md).

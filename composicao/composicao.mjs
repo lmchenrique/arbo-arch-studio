@@ -5,7 +5,8 @@ const {lang,labels,types,finishes,locales}=JSON.parse($('idioma-dados').textCont
 const tr=(k,...args)=>labels[k].replace(/\{(\d+)\}/g,(_,n)=>args[n])
 const pathFor=code=>'/modelos/composicao/'+(code==='pt-BR'?'':code.toLowerCase()+'/')
 const catalogo=base+'/internacional/'+(lang==='pt-BR'?'':lang.toLowerCase()+'/')
-const compartilhar=(par,code=lang)=>base+pathFor(code)+new URL(par.link).hash
+const moedaLink=(code=lang)=>code!=='pt-BR'&&mercado&&/^[A-Z]{3}$/.test(mercado.value)?'?moeda='+mercado.value:''
+const compartilhar=(par,code=lang)=>base+pathFor(code)+moedaLink(code)+new URL(par.link).hash
 const moeda=new Intl.NumberFormat(lang,{style:'currency',currency:'BRL',currencyDisplay:lang==='pt-BR'?'symbol':'code'})
 const mercado=document.querySelector('select[data-moeda]')
 const casas=JSON.parse($('divisas')?.textContent||'{}')
@@ -33,7 +34,7 @@ function nomePeca({r,m,d}){
 }
 function urlPeca(r){
   const link=catalogo+'p/'+r.sku+'/'
-  return lang!=='pt-BR'&&r.fichas_por_idioma?.[lang]===link?link:r.url
+  return lang!=='pt-BR'&&r.fichas_por_idioma?.[lang]===link?link+moedaLink():r.url
 }
 const mobile=()=>matchMedia('(max-width:820px)').matches
 let versao=0,p,dados,indice=0,vista,ultima,controlador
@@ -109,7 +110,7 @@ async function exibir(i){
     p.estilo==='economia'?tr('economia'):tr('perfil',num(par.score))
   texto('motivo',[tr('lado',num(par.lateral)),p.c?tr('faixa',num(p.c)):'',criterio].filter(Boolean).join(' '))
   texto('data',tr('data',new Date(dados.data).toLocaleString(lang)))
-  $('cotacao').href=catalogo+'#quote='+par.itens.map(i=>i.r.sku).join(',')
+  $('cotacao').href=catalogo+moedaLink()+'#quote='+par.itens.map(i=>i.r.sku).join(',')
   $('pecas').replaceChildren(...par.itens.map(ficha))
   planta(par)
   $('resultado').hidden=false
@@ -164,7 +165,7 @@ async function carregar(hash){
     $('ambiente').value=categoria
     if(!$('orcamento').value)$('orcamento').value=$('orcamento').defaultValue
     atualizar()
-    history.replaceState(null,'',location.pathname)
+    history.replaceState(history.state,'',location.pathname+location.search)
     hash=''
   }
   ultima=hash
@@ -211,7 +212,7 @@ async function carregar(hash){
       if(pos>=0){
         p=filtros;dados=todos;mostrar=pos
         $('orcamento').value=teto/escala
-        history.replaceState(null,'',location.pathname)
+        history.replaceState(history.state,'',location.pathname+location.search)
         hash=''
       }
     }
@@ -259,10 +260,10 @@ document.addEventListener('arbo:moeda',()=>{
 $('criterios').oninput=e=>{
   if(e.target===mercado)return
   limpar()
-  if(location.hash)history.replaceState(null,'',location.pathname)
+  if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)
   texto('estado',tr('alterado'))
 }
-$('criterios').onsubmit=e=>{e.preventDefault();history.replaceState(null,'',location.pathname);carregar('')}
+$('criterios').onsubmit=e=>{e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search);carregar('')}
 $('repetir').onclick=()=>carregar(ultima)
 $('anterior').onclick=()=>exibir(indice-1)
 $('proxima').onclick=()=>exibir(indice+1)
@@ -277,7 +278,7 @@ $('lingua').onchange=()=>{
   const code=$('lingua').value
   if(!locales.includes(code)||code===lang)return
   const atual=dados?.lista[indice]
-  const dest=atual?compartilhar(atual,code):base+pathFor(code)+location.hash
+  const dest=atual?compartilhar(atual,code):base+pathFor(code)+moedaLink(code)+location.hash
   try{
     if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto,moeda:moedaAtual()}))
   }catch{}

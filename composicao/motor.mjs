@@ -29,7 +29,7 @@ export function lerLink(hash){
 function conferir(r,modelos){
   const m=modelos.get(r.modelo_id), glb=r.arquivos?.glb
   if(!m||!valido(r.sku)||!id(m.id)||r.disponibilidade!=='em_estoque'||r.inclui_base===false||
-    r.tipo_vinculo!=='referencia'||r.pendencia_altura||r.pendencia_medidas||
+    r.tipo_vinculo!=='referencia'||r.pendencia_altura||r.pendencia_medidas||r.revisao_dimensional||
     (r.tipo||tipos[r.categoria])!==m.tipo||!/^https:\/\/(img|www)\.arboreal\.com\.br\//.test(r.foto_peca)||
     r.url!==base+'/loja/'+r.sku||m.url!==base+'/modelos/'+m.id+'/'||
     glb!==m.arquivos?.glb||!/^https:\/\/www\.arboreal\.com\.br\/modelos\/arquivos\/(?:[a-z]+\/)?models\/[a-z0-9-]+\.glb$/.test(glb)||

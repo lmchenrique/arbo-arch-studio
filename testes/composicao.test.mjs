@@ -57,6 +57,36 @@ test('Rejeita arquivos externos, medidas pendentes e versões desencontradas',()
   assert.throws(()=>calcular())
 })
 
+test('Revisão dimensional em A ou B impede o par, reabre só após liberação e não consulta cotação',()=>{
+  const revisao='Cadastro e inspeção divergem na largura.'
+  const skus=pares=>pares.map(par=>par.itens.map(i=>i.r.sku).join('+')).sort()
+  for(const [indice,restantes,cotados] of [[0,[],['A01','A02']],[1,['D01+A02'],['A02','D01']]]){
+    const {p,produtos,blocos,calcular}=exemplo()
+    const pedido=lerLink(new URL(calcular()[0].link).hash)
+    assert.deepEqual(pedido.fixo,['D01','d01','A01','a01'])
+    assert.equal(calcular(pedido).length,1)
+    const peca=produtos.itens[indice]
+    peca.revisao_dimensional=revisao
+    for(const estilo of ['combinado','organico','retas','economia'])
+      assert.deepEqual(skus(calcular({estilo})),restantes)
+    assert.equal(calcular(pedido).length,0)
+    const consultas=[]
+    const cotar=sku=>{consultas.push(sku);return {currency:'JPY',minor:20000}}
+    const exportacao={...p,teto:1e9,exportacao:'JPY'}
+    assert.deepEqual(skus(buscar(produtos,blocos,exportacao,cotar).lista),restantes)
+    assert.deepEqual(consultas.sort(),cotados)
+    consultas.length=0
+    assert.equal(buscar(produtos,blocos,{...exportacao,...pedido},cotar).lista.length,0)
+    assert(!consultas.includes(peca.sku))
+    for(const liberada of ['',undefined]){
+      peca.revisao_dimensional=liberada
+      assert.deepEqual(skus(calcular()),['D01+A01','D01+A02'])
+      assert.equal(calcular(pedido).length,1)
+      assert.equal(buscar(produtos,blocos,exportacao,cotar).lista.length,2)
+    }
+  }
+})
+
 test('Entrada da categoria abre o ambiente sem travar um par de peças',()=>{
   for(const tipo of ['jantar','estar','hall']){
     const hash='#ambiente='+tipo

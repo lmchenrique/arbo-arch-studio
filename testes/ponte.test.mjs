@@ -76,3 +76,17 @@ test('Recusa troca implícita de sala e dados divergentes do acervo',()=>{
   assert.equal(novo.instancias[0].folga_cm,0)
 })
 
+
+test('Preço manual permanece disponível durante a conferência de medidas iguais ao modelo',async()=>{
+  const {orcar,lerOfertas}=await import('../catalogo.mjs')
+  const item={sku:'A01',modelo_id:'ap-120',tipo_vinculo:'referencia',
+    medidas_cm:{comprimento:120,largura:45,altura:90},preco_brl:1610,disponibilidade:'em_estoque'}
+  const oferta={versao:1,moeda:'BRL',gerado_em:'2026-12-30T16:45:00Z',itens:[item]}
+  const referencia={id:'mesa-1',sku:item.sku,modelo_id:item.modelo_id,tipo_vinculo:'referencia',dimensoes_cm:{...item.medidas_cm}}
+  assert.equal(orcar([referencia],lerOfertas(oferta)).itens[0].conferir_medidas,false)
+  item.revisao_dimensional='Revisão da fábrica.'
+  const r=orcar([referencia],lerOfertas(oferta))
+  assert.equal(r.itens[0].conferir_medidas,true)
+  assert.match(r.itens[0].aviso,/revisão/)
+  assert.equal(r.total_brl,item.preco_brl)
+})

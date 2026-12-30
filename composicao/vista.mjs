@@ -101,8 +101,31 @@ export function criarVista(el,erro,teclas){
     const w=p.w/100,h=p.h/100
     scene=new T.Scene()
     scene.background=new T.Color(0xf8f8f4)
-    const piso=new T.Mesh(new T.BoxGeometry(w,.07,h),new T.MeshStandardMaterial({color:0xe4d8c6,roughness:.95}))
-    piso.position.y=-.036
+    const shape=new T.Shape()
+    if(p.sala){
+      const P=p.sala.paredes
+      P.forEach(([x,y],i)=>shape[i?'lineTo':'moveTo'](x/100-w/2,h/2-y/100))
+      shape.closePath()
+      for(const [i,[x,y]] of P.entries()){
+        const [X,Y]=P[(i+1)%P.length],dx=Math.sign(X-x),dy=Math.sign(Y-y)
+        const parede=(a,b,altura,cor)=>{
+          if(b<=a)return
+          const geo=new T.BoxGeometry(dx?(b-a)/100:.05,altura,dy?(b-a)/100:.05)
+          const o=new T.Mesh(geo,new T.MeshStandardMaterial({color:cor,roughness:.9}))
+          o.position.set((x+dx*(a+b)/2)/100-w/2,altura/2,(y+dy*(a+b)/2)/100-h/2)
+          scene.add(o)
+        }
+        let pos=0
+        for(const a of p.sala.aberturas.filter(a=>a.parede===i).sort((a,b)=>a.pos-b.pos)){
+          parede(pos,a.pos,.17,0x617364)
+          if(a.tipo==='janela')parede(a.pos,a.pos+a.largura,.095,0x55a9b8)
+          pos=a.pos+a.largura
+        }
+        parede(pos,Math.hypot(X-x,Y-y),.17,0x617364)
+      }
+    }
+    const piso=new T.Mesh(p.sala?new T.ShapeGeometry(shape).rotateX(-Math.PI/2):new T.BoxGeometry(w,.07,h),new T.MeshStandardMaterial({color:0xe4d8c6,roughness:.95}))
+    piso.position.y=p.sala?-.001:-.036
     piso.receiveShadow=true
     scene.add(piso)
     for(const [k,{value:o}] of res.entries()){

@@ -125,3 +125,11 @@ O piso é um plano em metros. O centro em centímetros (x, z) da planta vira (x/
 ### Entrar pelo tipo de ambiente
 
 Use [jantar](https://www.arboreal.com.br/modelos/composicao/#ambiente=jantar), [estar](https://www.arboreal.com.br/modelos/composicao/#ambiente=estar) ou [hall](https://www.arboreal.com.br/modelos/composicao/#ambiente=hall) para iniciar uma pesquisa no estoque atual. Esses links definem o ambiente. O visitante pode ajustar as medidas e o orçamento de exemplo. Para compartilhar o par escolhido, use o link de projeto gerado pelo simulador.
+
+### Desenhar uma sala e posicionar aberturas
+
+Na composição em português, arraste uma alça ou desenhe o perímetro em um único gesto. Feche o traço e confira as duas dimensões em centímetros. A escala vem dos campos, não da tela. O editor admite um perímetro simples com até vinte paredes ortogonais e doze aberturas. As posições seguem a ordem das paredes na tela. O desenho fica no navegador até a pessoa compartilhar o link ou exportar o projeto.
+
+A busca tenta encaixar as duas peças na mesma área retangular livre. Para uma porta abrindo para dentro, reserva o quadrado que contém o arco. A rota verde é um trajeto possível com as portas abertas. O cálculo usa a folga solicitada, desconta a reserva das cadeiras e informa se uma abertura é mais estreita que a folga desejada. Janelas são marcações sem peitoril informado. Confira interferências em altura e giros externos no local. Algumas disposições que aproveitariam dois braços de uma sala em L ficam fora da busca.
+
+Os links anteriores continuam válidos. A extensão opcional depois de `,s,` contém os vértices e aberturas. O JSON inclui `sala_cm` e `rotas_cm`. O visualizador do navegador desenha o contorno. O script de importação para Blender continua posicionando apenas as peças. Rode `npm test` e `python3 composicao/distribuir.py /tmp/composicao.zip` para testar e gerar um pacote.

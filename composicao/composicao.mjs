@@ -1,4 +1,7 @@
 import {buscar,lerLink,base,validar,ambienteDaCategoria} from './motor.mjs'
+import {montar} from './editor.mjs'
+import {retangulo,area,validarSala,tracar,abertura} from './geometria.mjs'
+let editor
 const $=id=>document.getElementById(id)
 const texto=(id,v)=>{$(id).textContent=v}
 const {lang,labels,types,finishes,locales}=JSON.parse($('idioma-dados').textContent)
@@ -52,7 +55,23 @@ function planta(par){
   }
   const label=(a,b,t,fill='#23392b')=>forma('text',{x:a,y:b,fill,'font-size':21,'font-weight':600,
     'text-anchor':'middle','dominant-baseline':'central'},t)
-  forma('rect',{x,y,width:p.w*s,height:p.h*s,fill:'#f1eee6',stroke:'#23392b','stroke-width':3})
+  if(p.sala){
+    const pts=arr=>arr.map(([u,v])=>[x+u*s,y+v*s].join(',')).join(' ')
+    const line=(arr,color,width=3,dash='')=>forma('polyline',{points:pts(arr),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':dash})
+    forma('polygon',{points:pts(p.sala.paredes),fill:'#f1eee6',stroke:'#23392b','stroke-width':4})
+    for(const a of p.sala.aberturas){
+      const {A,B,ponto}=abertura(p.sala,a)
+      line([A,B],'#fff',6)
+      if(a.tipo==='janela')line([A,B],'#368598',3)
+      if(a.tipo==='porta'){
+        const z=a.lado==='fim',r=a.largura*(a.giro==='fora'?-1:1)
+        const arc=Array.from({length:21},(_,k)=>ponto(a.largura*(z?1-Math.cos(k*Math.PI/40):Math.cos(k*Math.PI/40)),r*Math.sin(k*Math.PI/40)))
+        line([z?B:A,arc.at(-1)],'#90552a')
+        line(arc,'#90552a',1.8,'4 3')
+      }
+    }
+    for(const caminho of par.rotas)line(caminho,'#28775c',3,'7 5')
+  }else forma('rect',{x,y,width:p.w*s,height:p.h*s,fill:'#f1eee6',stroke:'#23392b','stroke-width':3})
   label(320,y-22,num(p.w))
   label(x-27,240,num(p.h))
   par.itens.forEach(({centro:[u,v],rot,x:w,y:h},i)=>{
@@ -111,6 +130,11 @@ async function exibir(i){
   const criterio=p.estilo==='combinado'?tr(['diferente',mesma?'especie':'acabamento','ambos'][par.score]):
     p.estilo==='economia'?tr('economia'):tr('perfil',num(par.score))
   texto('motivo',[tr('lado',num(par.lateral)),p.c?tr('faixa',num(p.c)):'',criterio].filter(Boolean).join(' '))
+  if(p.sala&&lang==='pt-BR'){
+    const vaos=p.sala.aberturas.filter(a=>a.tipo!=='janela')
+    const aviso=vaos.some(a=>a.largura<p.g)?' Há uma abertura mais estreita que a folga escolhida.':''
+    texto('motivo',$('motivo').textContent+(vaos.length?' Tracejado verde indica trajetos com as portas abertas. Menor passagem nas aberturas de '+num(Math.min(...vaos.map(a=>a.largura)))+' cm.'+aviso:'')+' A simulação reserva a área de giro para dentro. Confira alturas de janelas e interferências no local.')
+  }
   texto('data',tr('data',new Date(dados.data).toLocaleString(lang)))
   const ids=par.itens.map(i=>i.r.sku).join(','),raw=new URL(par.link).hash.slice('#v1='.length)
   $('cotacao').href=catalogo+moedaLink()+'#quote='+ids+'&scene='+raw
@@ -149,6 +173,11 @@ function entrada(){
   const valor=id=>$(id).valueAsNumber
   const p={ambiente:$('ambiente').value,w:valor('largura'),h:valor('profundidade'),g:valor('folga'),
     c:$('cadeiras').disabled?0:valor('cadeiras'),exportacao:codigo,teto:mercado&&!$('orcamento').value?maximo:Math.round(valor('orcamento')*escala),estilo:$('estilo').value}
+  if(editor){
+    const s=editor.ler()
+    validarSala(s,p.w,p.h)
+    if(s.aberturas.length||s.paredes.length!==4)p.sala=s
+  }
   validar(p)
   return p
 }
@@ -191,6 +220,7 @@ async function carregar(hash){
     if(hash){
       if(mercado){p.exportacao=codigo;p.teto=maximo}
       for(const [id,k] of Object.entries({ambiente:'ambiente',largura:'w',profundidade:'h',folga:'g',cadeiras:'c',estilo:'estilo'}))$(id).value=p[k]
+      editor?.definir(p.sala||retangulo(p.w,p.h))
       $('orcamento').value=''
       atualizar()
     }
@@ -236,9 +266,9 @@ async function carregar(hash){
       $('orcamento').value=p.teto/escala
     }
     if(hash)$('orcamento').value=dados.lista[0].custo/escala
-    texto('estado',hash?tr('par'):tr('total',num(dados.lista.length),num(p.w*p.h/10000))+
+    texto('estado',hash?tr('par'):tr('total',num(dados.lista.length),num((p.sala?area(p.sala.paredes):p.w*p.h)/10000))+
       (p.ambiente==='jantar'?' '+tr('cadeiras'):''))
-    if(mobile())$('filtros').open=false
+    if(mobile()||editor)$('filtros').open=false
     await exibir(mostrar)
   }catch(e){
     if(v!==versao)return
@@ -250,7 +280,7 @@ function exportar(){
   const a=dados.lista[indice]
   const obj={versao:1,fonte:compartilhar(a),idioma:lang,gerado_em:dados.data,ambiente:p.ambiente,largura_cm:p.w,profundidade_cm:p.h,
     folga_cm:p.g,reserva_cadeiras_cm:p.c,intervalo_cm:a.entre,...(mercado?{moeda:codigo,subtotal_exportacao:a.custo/escala}:{subtotal_pix_brl:a.custo/100}),
-    sistema:tr('sistema'),limites:tr('limites'),
+    ...(p.sala?{sala_cm:p.sala,rotas_cm:a.rotas}:{}),sistema:tr('sistema'),limites:tr('limites'),
     pecas:a.itens.map(({r,m,glb,centro,rot,x,y,preco})=>({sku:r.sku,url:r.url,ficha:urlPeca(r),...(mercado?{valor_exportacao:preco/escala}:{valor_brl:r.preco_brl}),foto:r.foto_peca,
       medidas_estoque_cm:r.medidas_cm,modelo_id:m.id,medidas_referencia_cm:m.medidas_cm,glb_referencia:glb,
       contorno_cm:[x,y],centro_cm:centro,rotacao_graus:rot}))}
@@ -270,7 +300,11 @@ $('criterios').oninput=e=>{
   if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)
   texto('estado',tr('alterado'))
 }
-$('criterios').onsubmit=e=>{e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search);carregar('')}
+$('criterios').onsubmit=async e=>{
+  e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search)
+  await carregar('')
+  if(editor)($('resultado').hidden?$('estado'):$('resultado')).scrollIntoView({block:'start'})
+}
 $('repetir').onclick=()=>carregar(ultima)
 $('anterior').onclick=()=>exibir(indice-1)
 $('proxima').onclick=()=>exibir(indice+1)
@@ -290,6 +324,13 @@ $('lingua').onchange=()=>{
     if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto,moeda:moedaAtual()}))
   }catch{}
   location.assign(dest)
+}
+if(lang==='pt-BR'){
+  editor=montar({largura:$('largura'),profundidade:$('profundidade'),tracar,validar:validarSala,aoMudar:()=>{
+    limpar();ultima='';texto('estado',tr('alterado'))
+    if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)
+  }})
+  $('filtros').open=false
 }
 window.addEventListener('hashchange',()=>carregar(location.hash))
 window.addEventListener('pageshow',e=>{if(e.persisted){$('lingua').value=lang;carregar(location.hash)}})

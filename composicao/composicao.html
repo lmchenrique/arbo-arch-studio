@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Combine dois móveis de madeira na medida da sala | ArboREAL</title>
+<meta name="description" content="Informe as medidas do ambiente e veja dois móveis de madeira maciça do estoque ArboREAL em planta e 3D, com preço somado e conferência de encaixe.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.arboreal.com.br/modelos/composicao/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="ArboREAL">
+<meta property="og:title" content="Combine dois móveis de madeira na medida da sala">
+<meta property="og:description" content="Dois móveis do estoque ArboREAL em planta e 3D, com preço somado e conferência de encaixe.">
+<meta property="og:url" content="https://www.arboreal.com.br/modelos/composicao/">
+<meta name="theme-color" content="#eef1e9">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/modelos/fontes.css">
+<link rel="stylesheet" href="composicao.css">
+<script type="module" src="composicao.mjs"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+  <nav aria-label="Arbo Arch">
+    <a class="marca" href="/" aria-label="ArboREAL, página inicial">Arbo<span>REAL</span></a>
+    <span class="produto">Arbo Arch</span>
+    <div class="atalhos">
+      <a href="/modelos/">Modelos 3D</a>
+      <a href="/modelos/sala/">Sala de jantar</a>
+    </div>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <div class="titulo">
+    <p class="rotulo">Composição de ambiente</p>
+    <h1>Dois móveis, uma medida</h1>
+    <p>Informe o tamanho do ambiente e veja pares de móveis do estoque em planta e 3D, com o preço somado.</p>
+  </div>
+
+  <details id="filtros" class="painel" open>
+    <summary><span class="nome">Medidas e preferências</span><span id="parametros"></span></summary>
+    <form id="criterios">
+      <div class="campos">
+        <div class="campo largo">
+          <label for="ambiente">Ambiente</label>
+          <select id="ambiente">
+            <option value="jantar" selected>Jantar: mesa e aparador</option>
+            <option value="estar">Estar: mesa de centro e poltrona</option>
+            <option value="hall">Hall: aparador e banco</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="largura">Largura (cm)</label>
+          <input id="largura" type="number" inputmode="numeric" value="520" min="100" max="3000" step="1" required>
+        </div>
+        <div class="campo">
+          <label for="profundidade">Profundidade (cm)</label>
+          <input id="profundidade" type="number" inputmode="numeric" value="460" min="100" max="3000" step="1" required>
+        </div>
+        <div class="campo">
+          <label for="folga">Folga mínima (cm)</label>
+          <input id="folga" type="number" inputmode="numeric" value="80" min="1" max="500" step="1" required aria-describedby="ajuda-folga">
+          <small id="ajuda-folga">Entre as peças, uma vez, e em todas as paredes, inclusive atrás do aparador.</small>
+        </div>
+        <div class="campo" id="reserva">
+          <label for="cadeiras">Reserva para cadeiras (cm)</label>
+          <input id="cadeiras" type="number" inputmode="numeric" value="30" min="0" max="150" step="1" required aria-describedby="ajuda-cadeiras">
+          <small id="ajuda-cadeiras">Espaço extra em volta da mesa, somado antes da folga.</small>
+        </div>
+        <div class="campo">
+          <label for="orcamento">Teto para as duas peças (R$)</label>
+          <input id="orcamento" type="number" inputmode="decimal" value="18000" min="1" max="10000000" step="0.01" required aria-describedby="ajuda-orcamento">
+          <small id="ajuda-orcamento">Sem frete nem montagem. O teto não entra no link copiado.</small>
+        </div>
+        <div class="campo largo">
+          <label for="estilo">Mostrar primeiro</label>
+          <select id="estilo" aria-describedby="ajuda-estilo">
+            <option value="combinado" selected>Mesma espécie e acabamento</option>
+            <option value="organico">Contorno orgânico</option>
+            <option value="retas">Bordas retas</option>
+            <option value="economia">Menor preço total</option>
+          </select>
+          <small id="ajuda-estilo">Muda só a ordem. As outras combinações continuam na lista.</small>
+        </div>
+      </div>
+      <button class="principal" type="submit">Buscar combinações</button>
+    </form>
+  </details>
+
+  <div class="situacao">
+    <p id="estado" role="status"></p>
+    <button id="repetir" type="button" hidden>Tentar novamente</button>
+  </div>
+  <noscript><p class="aviso">Ative o JavaScript do navegador para buscar combinações. Os arquivos também estão em <a href="/modelos/">Modelos 3D</a>.</p></noscript>
+
+  <section id="resultado" aria-label="Combinação encontrada" hidden>
+    <div class="painel resumo">
+      <div class="valores">
+        <div><h2>Subtotal das duas peças</h2><p id="subtotal"></p><p id="saldo"></p></div>
+        <div><h2>Encaixe</h2><p id="encaixe"></p><p id="motivo"></p></div>
+      </div>
+      <div class="passos">
+        <button id="anterior" type="button">Anterior</button>
+        <span id="indice"></span>
+        <button id="proxima" type="button">Próxima</button>
+      </div>
+      <p class="nota"><span id="data"></span> O estoque e os preços mudam. Frete, montagem e outros serviços não estão incluídos.</p>
+    </div>
+
+    <div class="painel vistas">
+      <article aria-labelledby="titulo-planta">
+        <div class="topo"><h2 id="titulo-planta">Planta <small>cm</small></h2></div>
+        <div class="quadro"><svg id="planta" viewBox="0 0 640 480" role="img" aria-label="Planta do conjunto visto de cima"></svg></div>
+        <p class="legenda">As peças ficam alinhadas em faixas paralelas. O conjunto gira quando isso melhora o encaixe.</p>
+      </article>
+      <article aria-labelledby="titulo-cena">
+        <div class="topo"><h2 id="titulo-cena">Vista 3D</h2><button id="camera" type="button">Restaurar vista</button></div>
+        <div class="quadro"><div id="cena" role="group" aria-label="Modelos de referência das duas peças em 3D"></div></div>
+        <p id="erro3d" class="aviso" role="alert" hidden>Não foi possível abrir a vista 3D. A planta e as medidas continuam válidas.</p>
+        <p class="legenda">Arraste para girar. Aproxime com dois dedos ou com a roda do mouse. Iluminação ilustrativa.</p>
+      </article>
+    </div>
+
+    <h2 class="secao">As duas peças</h2>
+    <div id="pecas"></div>
+
+    <div class="painel levar">
+      <div>
+        <h2>Leve este estudo</h2>
+        <p>A cotação abre uma prévia da seleção internacional para você revisar. Nada é enviado sem a sua ação.</p>
+      </div>
+      <div class="acoes">
+        <a id="cotacao" class="botao principal">Revisar cotação</a>
+        <button id="copiar" type="button">Copiar link</button>
+        <button id="json" type="button">Baixar cena (JSON)</button>
+      </div>
+      <p class="nota">O link guarda estas duas peças e não as troca por outras. Confira a disponibilidade ao abrir.</p>
+    </div>
+  </section>
+
+  <section class="painel leitura" aria-labelledby="titulo-leitura">
+    <h2 id="titulo-leitura">Como ler o resultado</h2>
+    <ul>
+      <li><b>Cabe no retângulo.</b> A conta usa o piso livre, a folga e a reserva para cadeiras. Ela não aprova a circulação.</li>
+      <li><b>Vale a maior medida.</b> Em cada eixo, usamos a maior entre o arquivo 3D e a peça do estoque. Os arquivos não são deformados.</li>
+      <li><b>Confira no local.</b> Considere portas, janelas, passagens, outros móveis e o espaço das peças em uso.</li>
+      <li><b>O 3D é referência.</b> Cada peça de madeira tem veio, cor e contorno próprios. Veja as fotos na ficha.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>ArboREAL · Arbo Arch</span>
+    <span><a href="/modelos/">Todos os modelos 3D</a></span>
+  </footer>
+</main>
+
+<template id="ficha">
+  <article class="painel peca">
+    <img alt="" width="800" height="600" loading="lazy" decoding="async">
+    <div class="texto">
+      <h3 data-nome></h3>
+      <p class="codigo" data-sku></p>
+      <p class="preco" data-preco></p>
+      <p data-material></p>
+      <table>
+        <caption>Medidas em cm</caption>
+        <thead><tr><th scope="col">Eixo</th><th scope="col">Estudo</th><th scope="col">Estoque</th><th scope="col">Diferença</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Comprimento</th><td data-medida></td><td data-medida></td><td data-medida></td></tr>
+          <tr><th scope="row">Largura</th><td data-medida></td><td data-medida></td><td data-medida></td></tr>
+          <tr><th scope="row">Altura</th><td data-medida></td><td data-medida></td><td data-medida></td></tr>
+        </tbody>
+      </table>
+      <p class="nota" data-nota></p>
+      <div class="acoes">
+        <a class="botao" data-link>Ver a peça</a>
+        <a class="botao" data-bloco>Arquivos do modelo</a>
+        <a class="botao" data-glb>Baixar GLB</a>
+      </div>
+    </div>
+  </article>
+</template>
+</body>
+</html>

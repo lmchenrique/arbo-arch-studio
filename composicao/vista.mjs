@@ -30,6 +30,15 @@ async function ler(item,signal){
   const group=new T.Group(),pivot=new T.Group()
   pivot.add(scene)
   pivot.position.set(-center.x,-bounds.min.y,-center.z)
+  // Apenas na prévia do SKU. O arquivo de referência continua em sua escala original.
+  if(item.medidasPeca){
+    const medidas=item.medidasPeca
+    if(medidas.length!==3||!medidas.every(v=>Number.isFinite(v)&&v>0&&v<=2500)){
+      liberar(scene);throw Error('Medidas inválidas')
+    }
+    const [x,z,y]=medidas
+    group.scale.set(x/(100*size.x),y/(100*size.y),z/(100*size.z))
+  }
   group.add(pivot)
   group.rotation.y=-T.MathUtils.degToRad(item.rot)
   group.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})
@@ -128,6 +137,19 @@ export function criarVista(el,erro,teclas){
     piso.position.y=p.sala?-.001:-.036
     piso.receiveShadow=true
     scene.add(piso)
+    // O retângulo da visita é só o trecho livre. Marcar as faixas reservadas sem inventar paredes.
+    if(p.faixas){
+      const [sofa,passagem]=p.faixas.map(cm=>cm/100)
+      function faixa(z,prof,cor){
+        if(!(prof>0))return
+        const mesh=new T.Mesh(new T.PlaneGeometry(w,prof).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:cor,roughness:1}))
+        mesh.position.set(0,-.0005,z)
+        mesh.receiveShadow=true
+        scene.add(mesh)
+      }
+      faixa((sofa-h)/2,sofa,0xb4c3ad)
+      faixa((h-passagem)/2,passagem,0xcad7d6)
+    }
     for(const [k,{value:o}] of res.entries()){
       const [x,z]=par.itens[k].centro
       o.position.set(x/100-w/2,0,z/100-h/2)
@@ -143,10 +165,11 @@ export function criarVista(el,erro,teclas){
     sol.shadow.camera.updateProjectionMatrix()
     sol.shadow.normalBias=.002;sol.shadow.bias=-.00008;sol.shadow.radius=3
     scene.add(sol)
-    orbit.target.set(0,.28,0)
+    const altura=par.itens[0]?.medidasPeca?.[2]
+    orbit.target.set(0,altura?altura/200:.28,0)
     orbit.minDistance=.6
     direcao=(par.angulo?new T.Vector3(.78,1,.9):new T.Vector3(.52,1,1)).normalize()
-    raio=Math.hypot(w,h)*.456
+    raio=altura?Math.hypot(w,h,altura/100)*.52:Math.hypot(w,h)*.456
     canvas.hidden=false
     canvas.dataset.pecas=par.itens.map(i=>i.r.sku).join(',')
     ajustar()

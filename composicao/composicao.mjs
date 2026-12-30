@@ -38,6 +38,8 @@ function urlPeca(r){
 }
 const mobile=()=>matchMedia('(max-width:820px)').matches
 let versao=0,p,dados,indice=0,vista,ultima,controlador
+// O orçamento do Brasil só existe em português: nos outros idiomas fica oculto e sem texto.
+if(lang==='pt-BR')texto('brasil','Orçamento no Brasil')
 function planta(par){
   const svg=$('planta')
   svg.replaceChildren()
@@ -110,7 +112,12 @@ async function exibir(i){
     p.estilo==='economia'?tr('economia'):tr('perfil',num(par.score))
   texto('motivo',[tr('lado',num(par.lateral)),p.c?tr('faixa',num(p.c)):'',criterio].filter(Boolean).join(' '))
   texto('data',tr('data',new Date(dados.data).toLocaleString(lang)))
-  $('cotacao').href=catalogo+moedaLink()+'#quote='+par.itens.map(i=>i.r.sku).join(',')
+  const ids=par.itens.map(i=>i.r.sku).join(','),raw=new URL(par.link).hash.slice('#v1='.length)
+  $('cotacao').href=catalogo+moedaLink()+'#quote='+ids+'&scene='+raw
+  if(lang==='pt-BR'){
+    $('brasil').href=base+'/catalogo-ia/orcamento/#pecas='+ids+'&scene='+raw
+    $('brasil').hidden=false
+  }
   $('pecas').replaceChildren(...par.itens.map(ficha))
   planta(par)
   $('resultado').hidden=false

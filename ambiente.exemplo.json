@@ -1,0 +1,55 @@
+{
+  "versao": 1,
+  "unidade": "cm",
+  "nome": "Sala de jantar",
+  "exemplo_ficticio": true,
+  "poligono_cm": [[0, 0], [440, 0], [440, 330], [0, 330]],
+  "pe_direito_cm": 280,
+  "portas": [
+    {"id":"P1", "dobradica_cm":[0, 10], "extremo_fechado_cm":[0, 95], "abertura_graus":90, "sentido":"anti-horario", "altura_cm":210}
+  ],
+  "janelas": [
+    {"id":"J1", "inicio_cm":[130, 0], "fim_cm":[310, 0], "peitoril_cm":95, "altura_cm":125, "tipo":"correr"}
+  ],
+  "obstaculos": [],
+  "iluminacao": [
+    {"id":"L1", "tipo":"pendente", "posicao_cm":[220,165], "altura_cm":170, "comprimento_cm":120, "rotacao_graus":0, "temperatura_k":3000}
+  ],
+  "acabamentos": {"piso":"cimento claro", "paredes":"areia", "teto":"branco"},
+  "entrega": {
+    "estado":"a_conferir",
+    "volume_cm":null,
+    "trechos":[{"id":"entrada", "porta_id":"P1"}],
+    "observacao":"Medir volume embalado, vãos úteis, curvas, escadas e elevador."
+  },
+  "showroom": {"ponto":"Primeiro salão", "posicao_cm":[-814,160,638], "yaw_graus":-48, "pitch_graus":-9, "fov_graus":59},
+  "instancias": [
+    {
+      "id": "mesa-1",
+      "modelo_id": "mj-240",
+      "sku": null,
+      "tipo_vinculo": "referencia",
+      "arquivo": "models/mj-240.glb",
+      "marca": "ArboREAL",
+      "fonte": "https://www.arboreal.com.br/pecas/mesas-de-jantar",
+      "posicao_cm": [220, 165],
+      "rotacao_graus": 0,
+      "dimensoes_cm": {"comprimento":240, "largura":100, "altura":76},
+      "folga_cm": 95,
+      "projecao_cm": {"min":[-120,-50], "max":[120,50]},
+      "espessura_cm": 6,
+      "apoios_cm": [
+        {"id":"A1", "centro":[-76.32,0], "tamanho":[11.6,69]},
+        {"id":"A2", "centro":[76.32,0], "tamanho":[11.6,69]}
+      ],
+      "cadeiras": [
+        {"id":"C1", "centro":[-70,-62], "tamanho":[46,48], "altura_assento_cm":46, "recuo_cm":0},
+        {"id":"C2", "centro":[0,-62], "tamanho":[46,48], "altura_assento_cm":46, "recuo_cm":0},
+        {"id":"C3", "centro":[70,-62], "tamanho":[46,48], "altura_assento_cm":46, "recuo_cm":0},
+        {"id":"C4", "centro":[-70,62], "tamanho":[46,48], "altura_assento_cm":46, "recuo_cm":0},
+        {"id":"C5", "centro":[0,62], "tamanho":[46,48], "altura_assento_cm":46, "recuo_cm":0},
+        {"id":"C6", "centro":[70,62], "tamanho":[46,48], "altura_assento_cm":46, "recuo_cm":0}
+      ]
+    }
+  ]
+}

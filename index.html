@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sala de jantar · Arbo Arch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="maquete.css">
+<script type="importmap" nonce="mapa">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="aplicacao.mjs"></script>
+</head>
+<body>
+<header><nav>
+  <div class="marca">Arbo<span>REAL</span></div><span class="produto">Arbo Arch</span>
+  <div class="acoes">
+    <small id="status">Estudo local</small>
+    <button id="desfazer" disabled>↶ &nbsp;Desfazer</button>
+    <details><summary>Exportar &nbsp;↓</summary>
+      <div class="menu">
+        <button id="svg">Planta cotada · SVG</button>
+        <button id="png" disabled>Render · PNG</button>
+        <button id="json">Ambiente · JSON</button>
+      </div>
+    </details>
+  </div>
+</nav></header>
+<main>
+  <div class="titulo">
+    <div><p class="rotulo">Estudo de implantação</p><h1>Sala de jantar</h1></div>
+    <p>4,40 × 3,30 m <span>·</span> Pé-direito de 2,80 m <span>·</span> Sala fictícia</p>
+  </div>
+  <section class="folha" aria-label="Mesa de jantar">
+    <div class="vistas">
+      <article>
+        <div class="topo"><h2>Planta <small>cm</small></h2>
+          <button id="centrar">Centralizar</button>
+          <button id="girar">Girar 90°</button>
+        </div>
+        <div id="planta" tabindex="0" role="group" aria-label="Posição da mesa. Arraste ou mova com as setas. Use R para girar."></div>
+        <div class="legenda"><span>Arraste a mesa</span><span class="apoios">Base</span><span class="eixo">Eixo do pendente</span></div>
+      </article>
+      <article>
+        <div class="topo"><h2>Vista 3D</h2><button id="enquadrar" disabled>Restaurar vista</button></div>
+        <div class="render"><canvas id="cena" aria-label="Modelo de referência mj-240 em 3D"></canvas><p id="aguarde">Abrindo o GLB do acervo…</p></div>
+        <div class="legenda">Arraste para orbitar. Aproxime com dois dedos ou com a roda do mouse.</div>
+      </article>
+    </div>
+    <div class="barra">
+      <div><h2 id="medida">Mesa de jantar</h2><span id="onde"></span></div>
+      <label>Posição X <input id="x" type="number" min="0" max="440" step="1"></label>
+      <label>Posição Z <input id="z" type="number" min="0" max="330" step="1"></label>
+      <label>Folga desejada <input id="folga" type="number" min="1" max="500" step="1"></label>
+      <label class="controle">Afastar cadeiras <output id="recuoValor">0 cm</output>
+        <input id="recuo" type="range" min="-12" max="50" step="1" value="0">
+      </label>
+    </div>
+  </section>
+  <section class="leituras">
+    <div><h2>Espaço ao redor do tampo</h2>
+      <p id="folgas" role="status"></p>
+      <div id="opcoes"></div>
+      <small>Selecione uma orientação para centralizar a mesa.</small>
+    </div>
+    <div><h2>Conferências</h2>
+      <p id="cadeiras"></p><p id="portas"></p><p id="luz"></p><p id="entrega"></p>
+    </div>
+    <div><h2>Peça e orçamento</h2>
+      <p id="item"></p><p id="valor"></p><p id="aviso"></p>
+      <small>Frete, acesso e montagem a confirmar. As cadeiras ilustram o espaço de uso.</small>
+    </div>
+  </section>
+  <footer><span>ArboREAL · mj-240 · Render de referência</span><span>www.arboreal.com.br/pecas/mesas-de-jantar</span></footer>
+  <p id="erro" role="alert"></p>
+</main>
+</body>
+</html>

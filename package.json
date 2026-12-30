@@ -1,0 +1,15 @@
+{
+  "name": "arbo-arch-maquete",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "portatil": "node portatil.mjs",
+    "start": "node servidor.mjs",
+    "test": "node --test testes/*.test.mjs",
+    "pretest:browser": "node portatil.mjs",
+    "test:browser": "node testes/navegador.mjs"
+  },
+  "dependencies": {"three": "0.185.1"},
+  "devDependencies": {"playwright-core": "1.66.1"}
+}

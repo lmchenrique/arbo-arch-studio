@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {base,buscar,lerLink,validar} from '../composicao/motor.mjs'
+import {base,buscar,lerLink,validar,ambienteDaCategoria} from '../composicao/motor.mjs'
 
 function exemplo(){
   const produtos={versao:1,gerado_em:'2026-01-01T00:00:00Z',moeda:'BRL',itens:[]}
@@ -55,4 +55,14 @@ test('Rejeita arquivos externos, medidas pendentes e versões desencontradas',()
   assert.equal(calcular().length,0)
   blocos.gerado_em='2026-01-01T01:00:00Z'
   assert.throws(()=>calcular())
+})
+
+test('Entrada da categoria abre o ambiente sem travar um par de peças',()=>{
+  for(const tipo of ['jantar','estar','hall']){
+    const hash='#ambiente='+tipo
+    assert.equal(ambienteDaCategoria(hash),tipo)
+    assert.throws(()=>lerLink(hash))
+  }
+  for(const hash of ['','#v1=jantar','#ambiente=',' #ambiente=hall','#ambiente=estar&sku=E1','#ambiente=__proto__','#ambiente=%65star'])
+    assert.equal(ambienteDaCategoria(hash),null)
 })

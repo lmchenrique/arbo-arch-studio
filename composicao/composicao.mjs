@@ -1,4 +1,4 @@
-import {buscar,lerLink,base,validar} from './motor.mjs'
+import {buscar,lerLink,base,validar,ambienteDaCategoria} from './motor.mjs'
 const $=id=>document.getElementById(id)
 const texto=(id,v)=>{$(id).textContent=v}
 const {lang,labels,types,finishes,locales}=JSON.parse($('idioma-dados').textContent)
@@ -140,6 +140,14 @@ function retomar(hash){
 }
 async function carregar(hash){
   limpar()
+  const categoria=ambienteDaCategoria(hash)
+  if(categoria){
+    $('ambiente').value=categoria
+    if(!$('orcamento').value)$('orcamento').value=$('orcamento').defaultValue
+    atualizar()
+    history.replaceState(null,'',location.pathname)
+    hash=''
+  }
   ultima=hash
   const teto=retomar(hash)
   const v=versao

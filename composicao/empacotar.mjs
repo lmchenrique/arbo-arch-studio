@@ -57,6 +57,7 @@ for(const [idx,lang] of locales.entries()){
   const url=base+slug(lang)
   const page=template.replace(/\{\{(\w+)\}\}/g,(_,key)=>html(t[key]))
     .replace('<html lang="pt-BR">','<html lang="'+lang+'">')
+    .replaceAll('href="/modelos/" hreflang="pt-BR"', 'href="/modelos/'+slug(lang)+'" hreflang="'+lang+'"')
     .replaceAll('href="/internacional/"','href="/internacional/'+slug(lang)+'"')
     .replace('content="pt_BR"','content="'+region[idx]+'"')
     .replaceAll(base+'"',url+'"')

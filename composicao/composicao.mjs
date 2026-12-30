@@ -62,8 +62,10 @@ function ficha(item,k){
   get('[data-nota]').textContent=tr('nota')+(lang==='pt-BR'&&r.observacao_modelo?' '+r.observacao_modelo:'')
   get('[data-link]').href=urlPeca(r)
   get('[data-link]').hreflang=urlPeca(r)===r.url?'pt-BR':lang
-  get('[data-bloco]').hreflang='pt-BR'
-  get('[data-bloco]').href=m.url
+  const local=base+'/modelos/'+lang.toLowerCase()+'/'+m.id+'/'
+  const localized=lang!=='pt-BR' && m.paginas_por_idioma?.[lang]===local
+  get('[data-bloco]').hreflang=localized?lang:'pt-BR'
+  get('[data-bloco]').href=localized?local:m.url
   get('[data-glb]').href=glb
   return f
 }

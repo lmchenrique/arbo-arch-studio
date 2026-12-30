@@ -5,8 +5,8 @@ const {lang,labels,types,finishes,locales}=JSON.parse($('idioma-dados').textCont
 const tr=(k,...args)=>labels[k].replace(/\{(\d+)\}/g,(_,n)=>args[n])
 const pathFor=code=>'/modelos/composicao/'+(code==='pt-BR'?'':code.toLowerCase()+'/')
 const catalogo=base+'/internacional/'+(lang==='pt-BR'?'':lang.toLowerCase()+'/')
-const moedaLink=(code=lang)=>code!=='pt-BR'&&mercado&&/^[A-Z]{3}$/.test(mercado.value)?'?moeda='+mercado.value:''
-const compartilhar=(par,code=lang)=>base+pathFor(code)+moedaLink(code)+new URL(par.link).hash
+const moedaLink=()=>mercado&&/^[A-Z]{3}$/.test(mercado.value)?'?moeda='+mercado.value:''
+const compartilhar=(par,code=lang)=>base+pathFor(code)+moedaLink()+new URL(par.link).hash
 const moeda=new Intl.NumberFormat(lang,{style:'currency',currency:'BRL',currencyDisplay:lang==='pt-BR'?'symbol':'code'})
 const mercado=document.querySelector('select[data-moeda]')
 const casas=JSON.parse($('divisas')?.textContent||'{}')
@@ -38,6 +38,8 @@ function urlPeca(r){
 }
 const mobile=()=>matchMedia('(max-width:820px)').matches
 let versao=0,p,dados,indice=0,vista,ultima,controlador
+// O orçamento do Brasil só existe em português: nos outros idiomas fica oculto e sem texto.
+if(lang==='pt-BR')texto('brasil','Orçamento no Brasil')
 function planta(par){
   const svg=$('planta')
   svg.replaceChildren()
@@ -110,7 +112,12 @@ async function exibir(i){
     p.estilo==='economia'?tr('economia'):tr('perfil',num(par.score))
   texto('motivo',[tr('lado',num(par.lateral)),p.c?tr('faixa',num(p.c)):'',criterio].filter(Boolean).join(' '))
   texto('data',tr('data',new Date(dados.data).toLocaleString(lang)))
-  $('cotacao').href=catalogo+moedaLink()+'#quote='+par.itens.map(i=>i.r.sku).join(',')
+  const ids=par.itens.map(i=>i.r.sku).join(','),raw=new URL(par.link).hash.slice('#v1='.length)
+  $('cotacao').href=catalogo+moedaLink()+'#quote='+ids+'&scene='+raw
+  if(lang==='pt-BR'){
+    $('brasil').href=base+'/catalogo-ia/orcamento/#pecas='+ids+'&scene='+raw
+    $('brasil').hidden=false
+  }
   $('pecas').replaceChildren(...par.itens.map(ficha))
   planta(par)
   $('resultado').hidden=false
@@ -278,7 +285,7 @@ $('lingua').onchange=()=>{
   const code=$('lingua').value
   if(!locales.includes(code)||code===lang)return
   const atual=dados?.lista[indice]
-  const dest=atual?compartilhar(atual,code):base+pathFor(code)+moedaLink(code)+location.hash
+  const dest=atual?compartilhar(atual,code):base+pathFor(code)+moedaLink()+location.hash
   try{
     if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto,moeda:moedaAtual()}))
   }catch{}

@@ -1,3 +1,4 @@
+import {validarSala,analisar,codificar,decodificar} from './geometria.mjs'
 export const base='https://www.arboreal.com.br'
 export const rota=base+'/modelos/composicao/'
 const pares={jantar:['MJ','AP'],estar:['MC','PO'],hall:['AP','BA']}
@@ -17,12 +18,16 @@ export function ambienteDaCategoria(hash){
   return /^#ambiente=(jantar|estar|hall)$/.exec(hash)?.[1] ?? null
 }
 export function lerLink(hash){
-  if(!hash.startsWith('#v1=')||hash.length>400)throw Error('Link de composição inválido.')
+  if(!hash.startsWith('#v1=')||hash.length>900)throw Error('Link de composição inválido.')
   const partes=hash.slice(4).split(',')
   const [ambiente,w,h,g,c,estilo,a,m,b,n]=partes
-  if(partes.length!==10||![w,h,g,c].every(s=>/^\d{1,4}$/.test(s))||
+  if(partes.length<10||![w,h,g,c].every(s=>/^\d{1,4}$/.test(s))||
     !valido(a)||!valido(b)||a===b||!id(m)||!id(n))throw Error('Link de composição inválido.')
   const p={ambiente,w:+w,h:+h,g:+g,c:+c,estilo,teto:1e9,fixo:[a,m,b,n]}
+  if(partes.length>10){
+    p.sala=decodificar(partes.slice(10),p.w,p.h)
+    if(codificar(p.sala)!==','+partes.slice(10).join(','))throw Error('Planta inválida')
+  }
   validar(p)
   return p
 }
@@ -81,17 +86,38 @@ export function buscar(produtos,blocos,p,cotar){
       item.preco=q.minor
     }
   }
+  if(p.sala)validarSala(p.sala,p.w,p.h)
+  const plano=p.sala&&analisar(p.sala,p.g)
+  const sufixo=codificar(p.sala),cache=new Map()
+  function posicionar(a,b){
+    if(!plano)return encaixe(a,b,p)
+    const key=[a.x,a.y,b.x,b.y,b.m.id==='encosto-127'].join('/')
+    if(cache.has(key)){
+      const z=cache.get(key)
+      return z&&{...z,itens:z.itens.map(({centro,rot},i)=>({...i?b:a,centro,rot}))}
+    }
+    let melhor
+    for(const [x,X,y,Y] of plano.rects){
+      const r=encaixe(a,b,{...p,w:X-x,h:Y-y})
+      if(!r||melhor&&melhor.livre>=r.livre)continue
+      for(const item of r.itens){item.centro[0]+=x;item.centro[1]+=y}
+      const rotas=plano.rota(r.itens,p.c)
+      if(rotas)melhor={...r,rotas}
+    }
+    cache.set(key,melhor)
+    return melhor
+  }
   let cabem=0
   const lista=[]
   for(const a of A)for(const b of B){
-    const pose=encaixe(a,b,p)
+    const pose=posicionar(a,b)
     if(!pose)continue
     cabem++
     const custo=a.preco+b.preco
     if(custo>p.teto)continue
     const score=afinidade(a,b,p.estilo)
     const ordem=[-score,p.estilo==='economia'?custo:-a.d[0]*a.d[1],custo,a.r.sku,b.r.sku]
-    const link=rota+'#v1='+[p.ambiente,p.w,p.h,p.g,p.c,p.estilo,a.r.sku,a.m.id,b.r.sku,b.m.id].join(',')
+    const link=rota+'#v1='+[p.ambiente,p.w,p.h,p.g,p.c,p.estilo,a.r.sku,a.m.id,b.r.sku,b.m.id].join(',')+sufixo
     lista.push({...pose,custo,score,ordem,link})
   }
   lista.sort((a,b)=>{

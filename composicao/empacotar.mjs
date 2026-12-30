@@ -29,7 +29,8 @@ function asset(name,source,ext='js'){
   return root+filename
 }
 function modulo(nome,arquivo){
-  const fonte=ler(arquivo).replaceAll('./three.core.min.js','three-core')
+  // O orçamento importa o motor fora da página com importmap.
+  const fonte=ler(arquivo).replace(/^import .* from '.\/geometria.mjs'$/m,()=>ler('geometria.mjs')).replaceAll('./three.core.min.js','three-core')
     .replaceAll('../utils/BufferGeometryUtils.js','three/addons/utils/BufferGeometryUtils.js')
     .replaceAll('../utils/SkeletonUtils.js','three/addons/utils/SkeletonUtils.js')
     .replace(/'\.\/([a-z]+)\.mjs'/g,"'arbo/$1'")
@@ -39,8 +40,8 @@ function modulo(nome,arquivo){
 for(const [nome,f] of [['three-core','core'],['three','module']])modulo(nome,'../node_modules/three/build/three.'+f+'.min.js')
 for(const m of ['controls/OrbitControls','loaders/GLTFLoader','utils/BufferGeometryUtils','utils/SkeletonUtils'])
   modulo('three/addons/'+m+'.js','../node_modules/three/examples/jsm/'+m+'.js')
-for(const m of ['motor','composicao','vista'])modulo('arbo/'+m,m+'.mjs')
-const style=asset('composicao',ler('composicao.css'),'css')
+for(const m of ['motor','composicao','vista','editor'])modulo('arbo/'+m,m+'.mjs')
+const style=asset('composicao',ler('composicao.css')+'\n'+ler('editor.css'),'css')
 const template=ler('composicao.html')
 const alternates=locales.concat('x-default').map(k=>'<link rel="alternate" hreflang="'+k+
   '" href="'+base+slug(k==='x-default'?'en':k)+'">').join('\n')

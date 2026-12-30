@@ -18,6 +18,7 @@ test('Localized pages reference one shared asset set and the corresponding quote
     assert(html.includes('<html lang="'+k+'">'))
     assert(html.includes('rel="canonical" href="'+origin+relative+'"'))
     assert(html.includes('href="/internacional/'+relative+'"'))
+    assert.equal(html.split('href="/modelos/'+relative+'" hreflang="'+k+'"').length-1,3)
     assert.equal(html.match(/<link rel="alternate" hreflang=/g).length,12)
     assert(!html.includes('{{'))
     assert.equal(html.match(/ selected>/g).length,3)

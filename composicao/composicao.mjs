@@ -5,8 +5,8 @@ const {lang,labels,types,finishes,locales}=JSON.parse($('idioma-dados').textCont
 const tr=(k,...args)=>labels[k].replace(/\{(\d+)\}/g,(_,n)=>args[n])
 const pathFor=code=>'/modelos/composicao/'+(code==='pt-BR'?'':code.toLowerCase()+'/')
 const catalogo=base+'/internacional/'+(lang==='pt-BR'?'':lang.toLowerCase()+'/')
-const moedaLink=(code=lang)=>code!=='pt-BR'&&mercado&&/^[A-Z]{3}$/.test(mercado.value)?'?moeda='+mercado.value:''
-const compartilhar=(par,code=lang)=>base+pathFor(code)+moedaLink(code)+new URL(par.link).hash
+const moedaLink=()=>mercado&&/^[A-Z]{3}$/.test(mercado.value)?'?moeda='+mercado.value:''
+const compartilhar=(par,code=lang)=>base+pathFor(code)+moedaLink()+new URL(par.link).hash
 const moeda=new Intl.NumberFormat(lang,{style:'currency',currency:'BRL',currencyDisplay:lang==='pt-BR'?'symbol':'code'})
 const mercado=document.querySelector('select[data-moeda]')
 const casas=JSON.parse($('divisas')?.textContent||'{}')
@@ -285,7 +285,7 @@ $('lingua').onchange=()=>{
   const code=$('lingua').value
   if(!locales.includes(code)||code===lang)return
   const atual=dados?.lista[indice]
-  const dest=atual?compartilhar(atual,code):base+pathFor(code)+moedaLink(code)+location.hash
+  const dest=atual?compartilhar(atual,code):base+pathFor(code)+moedaLink()+location.hash
   try{
     if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto,moeda:moedaAtual()}))
   }catch{}

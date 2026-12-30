@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {base,buscar,lerLink,validar} from '../composicao/motor.mjs'
+
+function exemplo(){
+  const produtos={versao:1,gerado_em:'2026-01-01T00:00:00Z',moeda:'BRL',itens:[]}
+  const blocos={versao:1,gerado_em:produtos.gerado_em,unidades:{glb:'m'},itens:[]}
+  for(const [sku,tipo,comprimento,largura,ref,preco_brl,especie] of [
+    ['D01','MJ',200,95,105,2000.10,'Ipê'],['A01','AP',140,35,32,900.05,'Ipê'],['A02','AP',130,35,32,700,'Pequiá']
+  ]){
+    const id=sku.toLowerCase(),arquivos={glb:base+'/modelos/arquivos/models/'+id+'.glb'}
+    const medidas_cm={comprimento,largura,altura:78},medidas_referencia_cm={...medidas_cm,largura:ref}
+    blocos.itens.push({id,tipo,medidas_cm:medidas_referencia_cm,arquivos,url:base+'/modelos/'+id+'/'})
+    produtos.itens.push({sku,tipo,modelo_id:id,medidas_cm,medidas_referencia_cm,arquivos,preco_brl,especie,
+      acabamento:'Óleo natural',foto_peca:base+'/teste.jpg',disponibilidade:'em_estoque',tipo_vinculo:'referencia',url:base+'/loja/'+sku})
+  }
+  const p={ambiente:'jantar',w:380,h:395,g:75,c:15,teto:290015,estilo:'combinado'}
+  return {produtos,blocos,p,calcular:(args={})=>buscar(produtos,blocos,{...p,...args}).lista}
+}
+test('Limites físicos e financeiros, giro, desempate e reserva opcional',()=>{
+  const {calcular}=exemplo()
+  const [a,b]=calcular()
+  assert.equal(a.custo,290015)
+  assert.equal(a.entre,75)
+  assert.equal(a.itens[0].y,105)
+  assert.equal(b.custo,270010)
+  assert.equal(calcular({w:395,h:380})[0].angulo,90)
+  assert.equal(calcular({h:394}).length,0)
+  assert.equal(calcular({w:379}).length,0)
+  assert.equal(calcular({teto:290014}).length,1)
+  assert.equal(calcular({estilo:'economia'})[0].custo,b.custo)
+  assert.equal(calcular({w:379,c:0}).length,2)
+})
+test('Link sem teto, preserva peças, reconfere preços, nunca substitui SKU ou bloco',()=>{
+  const {produtos,calcular}=exemplo()
+  const {link}=calcular()[0]
+  assert(!link.includes('2900'))
+  const pedido=lerLink(new URL(link).hash)
+  produtos.itens[1].preco_brl=1200
+  assert.equal(calcular(pedido)[0].custo,320010)
+  produtos.itens[1].disponibilidade='vendida'
+  assert.equal(calcular(pedido).length,0)
+  assert.equal(calcular().length,1)
+  assert.throws(()=>lerLink('#v1=jantar,520,460,80,30,combinado,D01,../d01,A01,a01'))
+  assert.throws(()=>lerLink('#v1=jantar,520,460,80,30,combinado,D01,d01,A01,a01,extra'))
+})
+test('Rejeita arquivos externos, medidas pendentes e versões desencontradas',()=>{
+  const {p,produtos,blocos,calcular}=exemplo()
+  assert.throws(()=>validar({...p,ambiente:'estar'}))
+  assert.throws(()=>validar({...p,w:Infinity}))
+  produtos.itens[0].pendencia_altura=true
+  assert.equal(calcular().length,0)
+  produtos.itens[0].pendencia_altura=false
+  blocos.itens[0].arquivos.glb='https://other.example/models/d01.glb'
+  assert.equal(calcular().length,0)
+  blocos.gerado_em='2026-01-01T01:00:00Z'
+  assert.throws(()=>calcular())
+})

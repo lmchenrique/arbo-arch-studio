@@ -94,3 +94,11 @@ O servidor local escuta em [127.0.0.1:8786](http://127.0.0.1:8786/). O teste cri
 ## Reutilização
 
 A ArboREAL autoriza o uso e a adaptação deste exemplo de integração com o catálogo, inclusive para projetos comerciais, com crédito à ArboREAL. Os modelos seguem as [condições de uso do acervo](https://github.com/lmchenrique/arbo-modelos-3d/blob/main/RIGHTS.md). As dependências mantêm as respectivas licenças.
+
+## Estudo de duas peças em estoque
+
+[Compor um ambiente](https://www.arboreal.com.br/modelos/composicao/) consulta o estoque e as referências ao abrir ou pesquisar. Requer internet e o servidor da ArboREAL. Para gerar a página, execute `npm ci`, `npm test` e `node composicao/empacotar.mjs caminho/para/index.html`. Publique o arquivo na rota acima com os dois catálogos na mesma origem. O pacote inclui o Three.js e a licença.
+
+A função pura `buscar` em [motor.mjs](composicao/motor.mjs) recebe os dois catálogos e uma consulta. Use `{ambiente:'jantar',w:520,h:460,g:80,c:30,teto:1800000,estilo:'combinado'}` para uma área de 520 por 460 cm, folga de 80 cm e mais 30 cm de reserva para cadeiras por lado, com R$ 18 mil para os dois móveis. Neste módulo o teto vem em centavos. O [assistente MCP](https://github.com/lmchenrique/arbo-arch-connect/blob/main/docs/mcp.md) recebe reais.
+
+O arquivo JSON da cena traz centros dos contornos em cm, a partir do canto superior esquerdo, com rotação horária. Para posicionar no Three.js, centralize a caixa do GLB em X e Z, apoie a menor coordenada Y no piso e gire em torno do eixo Y pelo negativo do ângulo em radianos. Divida as coordenadas por 100 para obter metros. Use as dimensões reais da peça para conferência. Os blocos são referências para visualização, sem autorização para fabricação.

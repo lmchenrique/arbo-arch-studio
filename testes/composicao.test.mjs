@@ -66,3 +66,16 @@ test('Entrada da categoria abre o ambiente sem travar um par de peças',()=>{
   for(const hash of ['','#v1=jantar','#ambiente=',' #ambiente=hall','#ambiente=estar&sku=E1','#ambiente=__proto__','#ambiente=%65star'])
     assert.equal(ambienteDaCategoria(hash),null)
 })
+
+test('Preço por SKU na unidade mínima da moeda, sem conversão duplicada ou alteração da loja',()=>{
+  const {produtos,blocos,p}=exemplo()
+  const cotar=sku=>({currency:'JPY',minor:{D01:60003,A01:20001,A02:21000}[sku]})
+  const filtros={...p,teto:80004,exportacao:'JPY'}
+  const pares=buscar(produtos,blocos,filtros,cotar).lista
+  assert.equal(pares.length,1)
+  assert.equal(pares[0].custo,80004)
+  assert.equal(buscar(produtos,blocos,{...filtros,teto:80003},cotar).lista.length,0)
+  assert.throws(()=>buscar(produtos,blocos,filtros,()=>null))
+  assert.throws(()=>buscar(produtos,blocos,{...filtros,exportacao:'EUR'},cotar))
+  assert.equal(buscar(produtos,blocos,p).lista[0].custo,290015)
+})

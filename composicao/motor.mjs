@@ -7,10 +7,10 @@ export const medidas=m=>['comprimento','largura','altura'].map(k=>m?.[k])
 const inteiro=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max
 const valido=s=>/^[A-Za-z0-9_-]{1,80}$/.test(s||'')
 const id=s=>/^[a-z0-9-]{1,80}$/.test(s||'')
-export function validar({ambiente,w,h,g,c,estilo,teto}){
+export function validar({ambiente,w,h,g,c,estilo,teto,exportacao}){
   if(!Object.hasOwn(pares,ambiente)||!estilos.includes(estilo)||!inteiro(w,100,3000)||
     !inteiro(h,100,3000)||!inteiro(g,1,500)||!inteiro(c,0,ambiente==='jantar'?150:0)||
-    !inteiro(teto,100,1e9)) throw Error('Confira as medidas, o ambiente e o orçamento.')
+    !inteiro(teto,exportacao?1:100,exportacao?1e14:1e9)) throw Error('Confira as medidas, o ambiente e o orçamento.')
 }
 // Entrada de uma categoria sem fixar peças, preço ou dimensões no link.
 export function ambienteDaCategoria(hash){
@@ -64,7 +64,7 @@ export function encaixe(a,b,{w,h,g,c}){
   }
   return melhor
 }
-export function buscar(produtos,blocos,p){
+export function buscar(produtos,blocos,p,cotar){
   validar(p)
   if(!produtos.gerado_em||produtos.gerado_em!==blocos.gerado_em||produtos.moeda!=='BRL'||
      produtos.versao!==1||blocos.versao!==1||blocos.unidades?.glb!=='m')
@@ -74,6 +74,13 @@ export function buscar(produtos,blocos,p){
     throw Error('Não foi possível confirmar os códigos do catálogo.')
   const [A,B]=pares[p.ambiente].map((tipo,k)=>produtos.itens.filter(r=>(r.tipo||tipos[r.categoria])===tipo&&
     (!p.fixo||r.sku===p.fixo[2*k]&&r.modelo_id===p.fixo[2*k+1])).map(r=>conferir(r,modelos)).filter(Boolean))
+  if(p.exportacao){
+    for(const item of [...A,...B]){
+      const q=cotar(item.r.sku,item.preco)
+      if(!q||q.currency!==p.exportacao||!inteiro(q.minor,1,1e14))throw Error('Preço de exportação indisponível')
+      item.preco=q.minor
+    }
+  }
   let cabem=0
   const lista=[]
   for(const a of A)for(const b of B){

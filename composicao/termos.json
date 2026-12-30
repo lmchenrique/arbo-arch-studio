@@ -1,0 +1,178 @@
+{
+  "pt-BR": {
+    "types": {
+      "PO": "Poltrona",
+      "BA": "Banco",
+      "AP": "Aparador",
+      "MC": "Mesa de centro",
+      "MJ": "Mesa de jantar"
+    },
+    "finishes": {
+      "Óleo natural": "Óleo natural",
+      "Ebanizado": "Ebanizado",
+      "Óleo preto": "Óleo preto",
+      "Verniz acetinado": "Verniz acetinado",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "en": {
+    "types": {
+      "PO": "Armchair",
+      "BA": "Bench",
+      "AP": "Console table",
+      "MC": "Coffee table",
+      "MJ": "Dining table"
+    },
+    "finishes": {
+      "Óleo natural": "Natural oil",
+      "Ebanizado": "Ebonized",
+      "Óleo preto": "Black oil",
+      "Verniz acetinado": "Satin varnish",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "es": {
+    "types": {
+      "PO": "Sillón",
+      "BA": "Banco",
+      "AP": "Consola",
+      "MC": "Mesa de centro",
+      "MJ": "Mesa de comedor"
+    },
+    "finishes": {
+      "Óleo natural": "Aceite natural",
+      "Ebanizado": "Ebonizado",
+      "Óleo preto": "Aceite negro",
+      "Verniz acetinado": "Barniz satinado",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "de": {
+    "types": {
+      "PO": "Sessel",
+      "BA": "Bank",
+      "AP": "Konsolentisch",
+      "MC": "Couchtisch",
+      "MJ": "Esstisch"
+    },
+    "finishes": {
+      "Óleo natural": "Naturöl",
+      "Ebanizado": "Ebonisiert",
+      "Óleo preto": "Schwarzes Öl",
+      "Verniz acetinado": "Seidenmatter Lack",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "de-CH": {
+    "types": {
+      "MC": "Salontisch",
+      "PO": "Sessel",
+      "BA": "Sitzbank",
+      "AP": "Konsolentisch",
+      "MJ": "Esstisch"
+    },
+    "finishes": {
+      "Óleo natural": "Naturöl",
+      "Ebanizado": "Ebonisiert",
+      "Óleo preto": "Schwarzes Öl",
+      "Verniz acetinado": "Seidenmatter Lack",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "de-AT": {
+    "types": {
+      "PO": "Fauteuil",
+      "BA": "Sitzbank",
+      "AP": "Konsolentisch",
+      "MC": "Couchtisch",
+      "MJ": "Esstisch"
+    },
+    "finishes": {
+      "Óleo natural": "Naturöl",
+      "Ebanizado": "Ebonisiert",
+      "Óleo preto": "Schwarzes Öl",
+      "Verniz acetinado": "Seidenmatter Lack",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "fr": {
+    "types": {
+      "PO": "Fauteuil",
+      "BA": "Banc",
+      "AP": "Console",
+      "MC": "Table basse",
+      "MJ": "Table de salle à manger"
+    },
+    "finishes": {
+      "Óleo natural": "Huile naturelle",
+      "Ebanizado": "Ébonisé",
+      "Óleo preto": "Huile noire",
+      "Verniz acetinado": "Vernis satiné",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "ru": {
+    "types": {
+      "PO": "Кресло",
+      "BA": "Скамья",
+      "AP": "Консоль",
+      "MC": "Журнальный столик",
+      "MJ": "Обеденный стол"
+    },
+    "finishes": {
+      "Óleo natural": "Натуральное масло",
+      "Ebanizado": "Эбонирование",
+      "Óleo preto": "Чёрное масло",
+      "Verniz acetinado": "Полуматовый лак",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "nl": {
+    "types": {
+      "PO": "Fauteuil",
+      "BA": "Bankje",
+      "AP": "Wandtafel",
+      "MC": "Salontafel",
+      "MJ": "Eettafel"
+    },
+    "finishes": {
+      "Óleo natural": "Natuurlijke olie",
+      "Ebanizado": "Geëboniseerd",
+      "Óleo preto": "Zwarte olie",
+      "Verniz acetinado": "Zijdeglanslak",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "da": {
+    "types": {
+      "PO": "Lænestol",
+      "BA": "Bænk",
+      "AP": "Konsolbord",
+      "MC": "Sofabord",
+      "MJ": "Spisebord"
+    },
+    "finishes": {
+      "Óleo natural": "Naturolie",
+      "Ebanizado": "Eboniseret",
+      "Óleo preto": "Sort olie",
+      "Verniz acetinado": "Silkemat lak",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  },
+  "ja": {
+    "types": {
+      "PO": "アームチェア",
+      "BA": "ベンチ",
+      "AP": "コンソールテーブル",
+      "MC": "ローテーブル",
+      "MJ": "ダイニングテーブル"
+    },
+    "finishes": {
+      "Óleo natural": "天然オイル",
+      "Ebanizado": "黒檀調仕上げ",
+      "Óleo preto": "ブラックオイル",
+      "Verniz acetinado": "半つやニス",
+      "Stain Osmocolor": "Stain Osmocolor"
+    }
+  }
+}

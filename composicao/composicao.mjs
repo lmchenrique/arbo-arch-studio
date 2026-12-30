@@ -1,8 +1,21 @@
 import {buscar,lerLink,base,validar} from './motor.mjs'
 const $=id=>document.getElementById(id)
 const texto=(id,v)=>{$(id).textContent=v}
-const reais=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
-const num=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:3})
+const {lang,labels,types,finishes,locales}=JSON.parse($('idioma-dados').textContent)
+const tr=(k,...args)=>labels[k].replace(/\{(\d+)\}/g,(_,n)=>args[n])
+const pathFor=code=>'/modelos/composicao/'+(code==='pt-BR'?'':code.toLowerCase()+'/')
+const catalogo=base+'/internacional/'+(lang==='pt-BR'?'':lang.toLowerCase()+'/')
+const compartilhar=(par,code=lang)=>base+pathFor(code)+new URL(par.link).hash
+const moeda=new Intl.NumberFormat(lang,{style:'currency',currency:'BRL',currencyDisplay:lang==='pt-BR'?'symbol':'code'})
+const reais=n=>moeda.format(n/100)
+const num=v=>v.toLocaleString(lang,{maximumFractionDigits:3})
+function nomePeca({r,m,d}){
+  return lang==='pt-BR'?r.nome:[types[m.tipo],num(d[0])+' × '+num(d[1])+' cm',r.especie].filter(Boolean).join(' · ')
+}
+function urlPeca(r){
+  const link=catalogo+'p/'+r.sku+'/'
+  return lang!=='pt-BR'&&r.fichas_por_idioma?.[lang]===link?link:r.url
+}
 const mobile=()=>matchMedia('(max-width:820px)').matches
 let versao=0,p,dados,indice=0,vista,ultima,controlador
 function planta(par){
@@ -29,23 +42,27 @@ function planta(par){
     if(Math.min(w,h)*s<28)forma('circle',{cx:a,cy:b,r:15,fill:i?'#925d2e':'#324e3a'})
     label(a,b,i?'B':'A','#fff')
   })
-  label(320,480-23,'Intervalo de '+num(par.entre)+' cm')
-  svg.setAttribute('aria-label','Planta de '+p.w+' por '+p.h+' cm. Intervalo de '+num(par.entre)+' cm entre os contornos.')
+  label(320,480-23,tr('gap',num(par.entre)))
+  svg.setAttribute('aria-label',tr('area',num(p.w),num(p.h),num(par.entre)))
 }
-function ficha({r,m,glb,d,ref,preco},k){
+function ficha(item,k){
+  const {r,m,glb,d,ref,preco}=item
   const f=$('ficha').content.cloneNode(true),get=q=>f.querySelector(q)
+  const nome=nomePeca(item)
   get('img').src=r.foto_peca
-  get('img').alt=r.nome+' · '+r.sku
-  get('[data-nome]').textContent=(k?'B':'A')+' · '+r.nome
-  get('[data-sku]').textContent=r.sku+' · Referência '+m.id
-  get('[data-preco]').textContent=reais(preco)+' no Pix'
-  get('[data-material]').textContent=[r.especie,r.acabamento].filter(Boolean).join(' · ')
+  get('img').alt=nome+' · '+r.sku
+  get('[data-nome]').textContent=(k?'B':'A')+' · '+nome
+  get('[data-sku]').textContent=r.sku+' · '+tr('modelo',m.id)
+  get('[data-preco]').textContent=tr('pix',reais(preco))
+  get('[data-material]').textContent=[r.especie,finishes[r.acabamento]||r.acabamento].filter(Boolean).join(' · ')
   f.querySelectorAll('[data-medida]').forEach((td,j)=>{
     const i=Math.floor(j/3),dif=d[i]-ref[i]
     td.textContent=[num(ref[i]),num(d[i]),(dif>0?'+':'')+num(dif)][j%3]
   })
-  get('[data-nota]').textContent='Diferença do estoque em relação ao estudo. '+(r.observacao_modelo||'Confira o contorno na foto da peça.')
-  get('[data-link]').href=r.url
+  get('[data-nota]').textContent=tr('nota')+(lang==='pt-BR'&&r.observacao_modelo?' '+r.observacao_modelo:'')
+  get('[data-link]').href=urlPeca(r)
+  get('[data-link]').hreflang=urlPeca(r)===r.url?'pt-BR':lang
+  get('[data-bloco]').hreflang='pt-BR'
   get('[data-bloco]').href=m.url
   get('[data-glb]').href=glb
   return f
@@ -61,16 +78,17 @@ async function exibir(i){
   const par=dados.lista[i],n=dados.lista.length
   $('anterior').disabled=i===0
   $('proxima').disabled=i===n-1
-  texto('indice',(i+1)+' de '+num(n))
-  texto('copiar','Copiar link')
+  texto('indice',tr('indice',num(i+1),num(n)))
+  texto('copiar',tr('copiar'))
   texto('subtotal',reais(par.custo))
-  texto('saldo',p.fixo?'O teto original não foi compartilhado.':'Sobram '+reais(p.teto-par.custo)+' do teto informado.')
-  texto('encaixe',num(par.entre)+' cm entre as peças'+(p.c?' após a reserva':''))
-  texto('motivo','Folga lateral de pelo menos '+num(par.lateral)+' cm. '+(p.c?'Tracejado de '+p.c+' cm para as cadeiras. ':'')+
-    (p.estilo==='combinado'?['Espécies e acabamentos diferentes ou sem confirmação.',par.itens[0].r.especie&&par.itens[0].r.especie===par.itens[1].r.especie?'Mesma espécie.':'Mesmo acabamento.','Mesma espécie e acabamento.'][par.score]:
-    p.estilo==='economia'?'Em ordem de preço.':par.score+' de 2 peças com o perfil desejado.'))
-  texto('data','Preços Pix no Brasil em '+new Date(dados.data).toLocaleString('pt-BR')+'.')
-  $('cotacao').href=base+'/internacional/#quote='+par.itens.map(i=>i.r.sku).join(',')
+  texto('saldo',p.fixo?tr('oculto'):tr('livre',reais(p.teto-par.custo)))
+  texto('encaixe',tr(p.c?'reserva':'entre',num(par.entre)))
+  const mesma=par.itens[0].r.especie&&par.itens[0].r.especie===par.itens[1].r.especie
+  const criterio=p.estilo==='combinado'?tr(['diferente',mesma?'especie':'acabamento','ambos'][par.score]):
+    p.estilo==='economia'?tr('economia'):tr('perfil',num(par.score))
+  texto('motivo',[tr('lado',num(par.lateral)),p.c?tr('faixa',num(p.c)):'',criterio].filter(Boolean).join(' '))
+  texto('data',tr('data',new Date(dados.data).toLocaleString(lang)))
+  $('cotacao').href=catalogo+'#quote='+par.itens.map(i=>i.r.sku).join(',')
   $('pecas').replaceChildren(...par.itens.map(ficha))
   planta(par)
   $('resultado').hidden=false
@@ -80,7 +98,7 @@ async function exibir(i){
   try{
     const {criarVista}=await import('arbo/vista')
     if(v!==versao)return
-    vista??=criarVista($('cena'),falha3d)
+    vista??=criarVista($('cena'),falha3d,tr('teclas'))
     await vista.exibir(p,par)
     if(v===versao&&$('erro3d').hidden)$('camera').disabled=false
   }catch(e){if(v===versao)falha3d(e)}
@@ -89,7 +107,7 @@ function atualizar(){
   const jantar=$('ambiente').value==='jantar'
   $('reserva').hidden=!jantar
   $('cadeiras').disabled=!jantar
-  texto('parametros',$('ambiente').value+' · '+$('largura').value+' × '+$('profundidade').value+' cm')
+  texto('parametros',tr($('ambiente').value)+' · '+$('largura').value+' × '+$('profundidade').value+' cm')
 }
 function limpar(){
   versao++;controlador?.abort();vista?.limpar()
@@ -105,9 +123,23 @@ function entrada(){
   validar(p)
   return p
 }
+// Only an explicit switch on the same tab can carry a search budget.
+// The shared URL always describes one fixed pair without a budget.
+const memo='arbo-composicao:troca:v1'
+function retomar(hash){
+  try{
+    const raw=sessionStorage.getItem(memo)
+    sessionStorage.removeItem(memo)
+    if(!raw||!hash)return
+    const troca=JSON.parse(raw)
+    if(troca.dest===location.href&&troca.expira>Date.now()&&Number.isInteger(troca.teto)&&
+       troca.teto>=100&&troca.teto<=1e9)return troca.teto
+  }catch{}
+}
 async function carregar(hash){
   limpar()
   ultima=hash
+  const teto=retomar(hash)
   const v=versao
   try{
     p=hash?lerLink(hash):entrada()
@@ -117,11 +149,11 @@ async function carregar(hash){
       atualizar()
     }
   }catch(e){
-    texto('estado',e.message+' Informe os dados para uma nova busca.')
+    texto('estado',tr(hash?'invalido':'erro'))
     $('filtros').open=true
     return
   }
-  texto('estado','Conferindo preços e medidas no catálogo…')
+  texto('estado',tr('consulta'))
   controlador=new AbortController()
   try{
     const signal=AbortSignal.any([controlador.signal,AbortSignal.timeout(20000)])
@@ -133,31 +165,41 @@ async function carregar(hash){
     if(v!==versao)return
     const idade=Date.now()-Date.parse(prod.gerado_em)
     if(!Number.isFinite(idade)||idade>3600000||idade< -300000)throw Error('Dados desatualizados')
-    dados=buscar(prod,mod,p)
+    let mostrar=0
+    if(teto&&p.fixo){
+      const filtros={...p,fixo:undefined,teto}
+      const todos=buscar(prod,mod,filtros)
+      const pos=todos.lista.findIndex(par=>new URL(par.link).hash===hash)
+      if(pos>=0){
+        p=filtros;dados=todos;mostrar=pos
+        $('orcamento').value=teto/100
+        history.replaceState(null,'',location.pathname)
+        hash=''
+      }
+    }
+    dados??=buscar(prod,mod,p)
     if(!dados.lista.length){
-      texto('estado',hash?'O par do link não está mais disponível com essas referências e medidas. Faça uma nova busca.':
-        dados.cabem?'Nenhum par cabe no orçamento. Revise o teto informado.':'Não encontramos um par para essas medidas e folgas no estoque atual.')
+      texto('estado',tr(hash?'vendido':dados.cabem?'teto':'sem'))
       $('filtros').open=true
       return
     }
     if(hash)$('orcamento').value=dados.lista[0].custo/100
-    texto('estado',hash?'Par compartilhado com preços atuais. Para outra busca, ajuste o teto sugerido pelo subtotal.':
-      num(dados.lista.length)+' combinações para '+num(p.w*p.h/10000)+' m². '+(p.ambiente==='jantar'?'Cadeiras não incluídas.':''))
+    texto('estado',hash?tr('par'):tr('total',num(dados.lista.length),num(p.w*p.h/10000))+
+      (p.ambiente==='jantar'?' '+tr('cadeiras'):''))
     if(mobile())$('filtros').open=false
-    await exibir(0)
+    await exibir(mostrar)
   }catch(e){
     if(v!==versao)return
-    texto('estado','Não foi possível confirmar o estoque e os preços agora.')
+    texto('estado',tr('falha'))
     $('repetir').hidden=false
   }
 }
 function exportar(){
   const a=dados.lista[indice]
-  const obj={versao:1,fonte:a.link,gerado_em:dados.data,ambiente:p.ambiente,largura_cm:p.w,profundidade_cm:p.h,
+  const obj={versao:1,fonte:compartilhar(a),idioma:lang,gerado_em:dados.data,ambiente:p.ambiente,largura_cm:p.w,profundidade_cm:p.h,
     folga_cm:p.g,reserva_cadeiras_cm:p.c,intervalo_cm:a.entre,subtotal_pix_brl:a.custo/100,
-    sistema:'Planta em cm a partir do canto superior esquerdo, X à direita e Z para baixo. Giro horário em graus. GLB em metros, Y para cima, sem escala.',
-    limites:'Estudo de contornos retangulares. Confira circulação, acesso e disponibilidade. Sem frete e serviços.',
-    pecas:a.itens.map(({r,m,glb,centro,rot,x,y})=>({sku:r.sku,url:r.url,valor_brl:r.preco_brl,foto:r.foto_peca,
+    sistema:tr('sistema'),limites:tr('limites'),
+    pecas:a.itens.map(({r,m,glb,centro,rot,x,y})=>({sku:r.sku,url:r.url,ficha:urlPeca(r),valor_brl:r.preco_brl,foto:r.foto_peca,
       medidas_estoque_cm:r.medidas_cm,modelo_id:m.id,medidas_referencia_cm:m.medidas_cm,glb_referencia:glb,
       contorno_cm:[x,y],centro_cm:centro,rotacao_graus:rot}))}
   const link=document.createElement('a')
@@ -168,7 +210,7 @@ function exportar(){
 $('criterios').oninput=()=>{
   limpar()
   if(location.hash)history.replaceState(null,'',location.pathname)
-  texto('estado','Busque de novo para aplicar as alterações.')
+  texto('estado',tr('alterado'))
 }
 $('criterios').onsubmit=e=>{e.preventDefault();history.replaceState(null,'',location.pathname);carregar('')}
 $('repetir').onclick=()=>carregar(ultima)
@@ -177,10 +219,20 @@ $('proxima').onclick=()=>exibir(indice+1)
 $('camera').onclick=()=>vista?.restaurar()
 $('json').onclick=exportar
 $('copiar').onclick=async()=>{
-  const link=dados.lista[indice].link,v=versao
-  try{await navigator.clipboard.writeText(link);if(v===versao)texto('copiar','Link copiado')}
-  catch{if(v===versao)prompt('Copie o link da composição',link)}
+  const link=compartilhar(dados.lista[indice]),v=versao
+  try{await navigator.clipboard.writeText(link);if(v===versao)texto('copiar',tr('copiado'))}
+  catch{if(v===versao)prompt(tr('link'),link)}
+}
+$('lingua').onchange=()=>{
+  const code=$('lingua').value
+  if(!locales.includes(code)||code===lang)return
+  const atual=dados?.lista[indice]
+  const dest=atual?compartilhar(atual,code):base+pathFor(code)+location.hash
+  try{
+    if(atual&&!p.fixo)sessionStorage.setItem(memo,JSON.stringify({dest,expira:Date.now()+30000,teto:p.teto}))
+  }catch{}
+  location.assign(dest)
 }
 window.addEventListener('hashchange',()=>carregar(location.hash))
-window.addEventListener('pageshow',e=>{if(e.persisted)carregar(location.hash)})
+window.addEventListener('pageshow',e=>{if(e.persisted){$('lingua').value=lang;carregar(location.hash)}})
 carregar(location.hash)
